@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Chantique 💖</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #FDF5F6; 
+            --accent-color: #E8B4B8; 
+            --accent-hover: #D69A9E; 
+            --text-color: #4A4A4A; 
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Quicksand', sans-serif;
+            text-align: center;
+            overflow-x: hidden; 
+            /* Penting: Elak skrin keluar menu bila hold lama kat phone */
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* --- BAHAGIAN SCANNER CAP JARI --- */
+        #scanner-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .scan-text {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.2em;
+            color: var(--text-color);
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            animation: pulseText 1.5s infinite;
+        }
+
+        .fingerprint-container {
+            position: relative;
+            width: 120px;
+            height: 150px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .fingerprint-icon {
+            width: 100%;
+            height: 100%;
+            fill: var(--accent-color);
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        /* Efek bila tengah hold skrin */
+        .fingerprint-container.holding {
+            transform: scale(1.1);
+        }
+        .fingerprint-container.holding .fingerprint-icon {
+            opacity: 1;
+            fill: #FF6B81;
+            filter: drop-shadow(0px 0px 15px rgba(255, 107, 129, 0.8));
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: -10%;
+            width: 120%;
+            height: 3px;
+            background-color: #FF6B81;
+            box-shadow: 0 0 15px #FF6B81, 0 0 30px #FF6B81;
+            animation: scanMove 2s infinite linear;
+            border-radius: 50%;
+        }
+
+        /* Mesej Sweet */
+        #success-message {
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            margin-top: 20px;
+            padding: 0 20px;
+            max-width: 400px;
+        }
+
+        .success-title {
+            color: #FF6B81;
+            font-size: 1.5em;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .success-desc {
+            font-size: 1.1em;
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+
+        /* --- BAHAGIAN WEBSITE UTAMA --- */
+        #main-content {
+            display: none; 
+            opacity: 0;
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+        }
+
+        .hero { padding: 80px 20px 40px; }
+        .hero h1 { font-size: 2.8em; color: var(--accent-color); margin-bottom: 15px; line-height: 1.2; }
+        .hero p { font-size: 1.1em; color: #7A7A7A; }
+
+        .gallery { display: flex; flex-direction: column; align-items: center; gap: 50px; padding: 40px 20px; }
+        .polaroid {
+            background: var(--white); padding: 15px 15px 60px 15px; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(232, 180, 184, 0.4); width: 100%; max-width: 350px; 
+            transform: rotate(-3deg); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            cursor: pointer; position: relative;
+        }
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+        .polaroid:hover, .polaroid:active { transform: scale(1.03) translateY(-10px) rotate(0deg); box-shadow: 0 20px 35px rgba(232, 180, 184, 0.6); z-index: 10; }
+        .polaroid video { width: 100%; border-radius: 8px; background-color: #f0f0f0; }
+        .caption { font-family: 'Playfair Display', serif; font-size: 1.3em; font-style: italic; position: absolute; bottom: 20px; left: 0; right: 0; }
+
+        .letter { padding: 40px 25px 100px; max-width: 600px; margin: 0 auto; line-height: 1.8; font-size: 1.1em; }
+        .letter h2 { font-size: 2em; margin-bottom: 20px; color: var(--accent-color); }
+
+        .btn-coupon { background-color: var(--accent-color); color: var(--white); padding: 18px 35px; border: none; border-radius: 50px; font-family: 'Quicksand', sans-serif; font-size: 1.1em; font-weight: 700; cursor: pointer; margin-top: 40px; box-shadow: 0 8px 20px rgba(232, 180, 184, 0.5); transition: all 0.2s ease; }
+        .btn-coupon:hover { background-color: var(--accent-hover); transform: translateY(-4px); box-shadow: 0 12px 25px rgba(232, 180, 184, 0.7); }
+
+        .floating-emoji { position: absolute; font-size: 28px; pointer-events: none; transform: translate(-50%, -50%); animation: floatUp 1.2s ease-out forwards; z-index: 9999; }
+
+        /* --- KEYFRAMES --- */
+        @keyframes scanMove { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        @keyframes pulseText { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); } 50% { transform: translate(-50%, -100px) scale(1.2) rotate(10deg); } 100% { opacity: 0; transform: translate(-50%, -180px) scale(1.5) rotate(-15deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Lagu Background -->
+    <!-- Tukar 'lagu-sweet.mp3' dengan fail lagu kau -->
+    <audio id="bg-music" loop>
+        <source src="pealagu.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Skrin Scanner Cap Jari -->
+    <div id="scanner-screen">
+        <div class="scan-text" id="instruction-text">Sila sentuh & tahan jari kamu untuk mula...</div>
+        
+        <div class="fingerprint-container" id="fingerprint">
+            <svg class="fingerprint-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v4h-2zm0 6h2v2h-2z" style="display:none;"/>
+                <path d="M17.54 5.3A9.97 9.97 0 0 0 12 3c-2.3 0-4.41.77-6.09 2.06l1.24 1.66A7.95 7.95 0 0 1 12 5c1.86 0 3.57.64 4.95 1.71l1.59-1.41zM5.58 7.42A9.94 9.94 0 0 0 3 12c0 2.37.83 4.55 2.21 6.25l1.66-1.24A7.97 7.97 0 0 1 5 12c0-1.74.55-3.35 1.49-4.66L5.58 7.42zm12.84 0l-1.41 1.59C17.95 10.33 18.5 11.94 18.5 13.68c0 1.25-.32 2.43-.88 3.45l1.73 1C19.78 16.81 20.5 15.33 20.5 13.68c0-2.32-.8-4.47-2.08-6.26zM9.5 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 3a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm5-2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 3a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm-2.5 1a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 3a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1z"/>
+                <path d="M12 7.5A4.5 4.5 0 0 0 7.5 12a.5.5 0 0 0 1 0 3.5 3.5 0 1 1 7 0 .5.5 0 0 0 1 0A4.5 4.5 0 0 0 12 7.5z"/>
+                <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 2.76 1.06 5.28 2.79 7.17l.74-.68A9.45 9.45 0 0 1 2.5 12c0-5.24 4.26-9.5 9.5-9.5s9.5 4.26 9.5 9.5c0 2.6-.99 4.97-2.62 6.75l.72.69c1.78-1.92 2.9-4.44 2.9-7.44 0-5.8-4.7-10.5-10.5-10.5z"/>
+            </svg>
+            <div class="scan-line" id="scan-line"></div>
+        </div>
+        
+        <div id="success-message">
+            <div class="success-title">Akses Berjaya! 💖</div>
+            <div class="success-desc">Tahniah, kamu telah memasuki hati saya.<br><br>Tak perlu bayar sewa, duduk je dalam ni sampai bila-bila. Bersedia untuk masuk ke dunia di mana kamu adalah watak utamanya. ✨</div>
+        </div>
+    </div>
+
+    <!-- Website Utama -->
+    <div id="main-content">
+        <section class="hero">
+            <h1>Happy Birthday, My Love</h1>
+            <p>A little space dedicated to my favorite person.</p>
+        </section>
+
+        <section class="gallery">
+            <div class="polaroid">
+                <video autoplay loop muted playsinline>
+                    <source src="pea.MP4" type="video/mp4">
+                </video>
+                <p class="caption">"Always the prettiest in the room"</p>
+            </div>
+            <div class="polaroid">
+                <video autoplay loop muted playsinline>
+                    <source src="pea2.MP4" type="video/mp4">
+                </video>
+                <p class="caption">"I love the way you smile"</p>
+            </div>
+        </section>
+
+        <section class="letter">
+            <h2>To the main character of my life...</h2>
+            <p>Happy Birthday! Even though I don't have videos of us together, my phone is full of you because you are always my favorite view. Thank you for simply being you.</p> 
+            <p>I hope this simple page makes you smile today. I love you sayangggg!</p>
+            <button class="btn-coupon" onclick="redeemTreat()">Redeem Your Birthday Treat 🎁</button>
+        </section>
+    </div>
+
+    <script>
+        // --- LOGIK HOLD SCREEN CAP JARI ---
+        const fingerprint = document.getElementById('fingerprint');
+        const bgMusic = document.getElementById('bg-music');
+        let holdTimer;
+        let isUnlocked = false;
+
+        // Mula tahan (touch kat phone / klik kat laptop)
+        const startHold = (e) => {
+            if (isUnlocked) return;
+            e.preventDefault(); 
+            fingerprint.classList.add('holding');
+            
+            // Kena tahan 2 saat (2000 ms) baru lepas
+            holdTimer = setTimeout(() => {
+                successUnlock();
+            }, 2000); 
+        };
+
+        // Lepas jari awal sebelum cukup 2 saat
+        const stopHold = () => {
+            if (isUnlocked) return;
+            fingerprint.classList.remove('holding');
+            clearTimeout(holdTimer);
+        };
+
+        // Event listener untuk laptop (mouse) & phone (touch)
+        fingerprint.addEventListener('mousedown', startHold);
+        fingerprint.addEventListener('touchstart', startHold, {passive: false});
+        
+        fingerprint.addEventListener('mouseup', stopHold);
+        fingerprint.addEventListener('mouseleave', stopHold);
+        fingerprint.addEventListener('touchend', stopHold);
+
+        function successUnlock() {
+            isUnlocked = true;
+            fingerprint.classList.remove('holding');
+            
+            // 1. Play Lagu
+            bgMusic.play().catch(error => console.log("Lagu tak dapat play: ", error));
+
+            // 2. Tunjuk Mesej Sweet & Sorok Ikon
+            document.getElementById('scan-line').style.display = 'none';
+            document.getElementById('instruction-text').style.display = 'none';
+            fingerprint.style.display = 'none';
+            
+            const successMsg = document.getElementById('success-message');
+            successMsg.style.opacity = '1';
+
+            // 3. Biar dia baca mesej selama 4 saat, baru fade out ke website polaroid
+            setTimeout(() => {
+                const scannerScreen = document.getElementById('scanner-screen');
+                scannerScreen.style.opacity = '0';
+                
+                setTimeout(() => {
+                    scannerScreen.style.display = 'none';
+                    
+                    const mainContent = document.getElementById('main-content');
+                    mainContent.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        mainContent.style.opacity = '1';
+                        mainContent.style.transition = 'opacity 1.5s ease';
+                    }, 50);
+                    
+                }, 1000); 
+            }, 6000); // 4000ms = 4 saat untuk baca mesej
+        }
+
+        // --- LOGIK EFEK KLIK (FLOATING EMOJIS) ---
+        document.addEventListener('click', function(e) {
+            if(document.getElementById('scanner-screen').style.display !== 'none' && document.getElementById('scanner-screen').style.display !== '') return;
+            if(e.target.closest('button')) return;
+
+            const emoji = document.createElement('div');
+            const emojis = ['💖', '✨', '🌸', '💕', '🎀'];
+            emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)]; 
+            emoji.className = 'floating-emoji';
+            
+            emoji.style.left = e.pageX + 'px';
+            emoji.style.top = e.pageY + 'px';
+            
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 1200);
+        });
+
+        // --- LOGIK POP-UP REDEEM KUPON ---
+        function redeemTreat() {
+            alert("✨ SURPRISE! ✨\n\nSayang dah berjaya redeem:\n🎟️ 1x FREE DATE & SHOPPING TREAT dengan saya!\n\n(Screenshot mesej ni sebagai bukti dan tuntut bila-bila masa je tau ❤️ Happy Birthday sayang!)");
+        }
+    </script>
+
+</body>
+</html>
